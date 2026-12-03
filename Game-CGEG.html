@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Gestão no Limite — CGEG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+:root {
+  --bg: #0e0a0a;
+  --bg2: #1a1010;
+  --bg3: #1f1414;
+  --red: #c0392b;
+  --red2: #e05a3a;
+  --grey: #3d3d3d;
+  --grey2: #5a5a5a;
+  --fg: #ffffff;
+  --fg2: rgba(255,255,255,0.6);
+  --fg3: rgba(255,255,255,0.25);
+  --green: #2ecc71;
+  --yellow: #f1c40f;
+  --blue: #3498db;
+  --purple: #9b59b6;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Barlow Condensed', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+/* ── TELA INICIAL ── */
+#screen-start {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0; padding: 32px 24px; text-align: center;
+}
+.game-logo {
+  font-size: 13px; font-weight: 700; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--red); margin-bottom: 8px;
+}
+.game-title {
+  font-size: clamp(48px, 12vw, 80px); font-weight: 900;
+  line-height: 1; color: #fff; margin-bottom: 4px;
+  text-shadow: 0 0 40px rgba(192,57,43,0.5);
+}
+.game-sub {
+  font-size: 20px; color: var(--fg2); margin-bottom: 32px; font-weight: 600;
+}
+.how-to {
+  background: var(--bg2); border: 1px solid var(--grey);
+  border-radius: 12px; padding: 20px 24px; margin-bottom: 28px;
+  text-align: left; max-width: 400px; width: 100%;
+}
+.how-to h3 { font-size: 14px; letter-spacing: .15em; color: var(--red); margin-bottom: 12px; }
+.how-to p { font-size: 17px; color: var(--fg2); line-height: 1.6; margin-bottom: 8px; }
+.how-to p:last-child { margin-bottom: 0; }
+.how-to strong { color: #fff; }
+.key-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.key-badge {
+  background: var(--bg3); border: 1px solid var(--grey2);
+  border-radius: 6px; padding: 3px 10px;
+  font-family: 'Courier Prime', monospace; font-size: 14px; font-weight: 700;
+}
+.btn-start {
+  background: var(--red); color: #fff; border: none;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 24px; font-weight: 900; letter-spacing: .08em;
+  padding: 16px 48px; border-radius: 10px; cursor: pointer;
+  transition: background .2s, transform .1s;
+  text-transform: uppercase;
+}
+.btn-start:hover { background: var(--red2); transform: scale(1.03); }
+.btn-start:active { transform: scale(0.97); }
+
+/* ── JOGO ── */
+#screen-game {
+  display: none;
+  width: 100%; max-width: 540px;
+  flex-direction: column;
+  padding: 16px 16px 24px;
+  min-height: 100vh;
+}
+
+/* header */
+.hud {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.hud-score { font-size: 32px; font-weight: 900; color: var(--red); line-height: 1; }
+.hud-label { font-size: 11px; letter-spacing: .15em; color: var(--fg3); text-transform: uppercase; }
+.hud-lives { display: flex; gap: 6px; }
+.heart { font-size: 22px; }
+.hud-combo {
+  font-size: 22px; font-weight: 900; color: var(--yellow);
+  opacity: 0; transition: opacity .3s;
+}
+.hud-combo.show { opacity: 1; }
+
+/* timer bar */
+.timer-track {
+  height: 6px; background: var(--bg3); border-radius: 999px;
+  overflow: hidden; margin-bottom: 16px;
+}
+.timer-fill {
+  height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--red), var(--red2));
+  transition: width .1s linear, background .3s;
+}
+
+/* carta de demanda */
+.card-area {
+  display: flex; justify-content: center;
+  align-items: center; min-height: 160px;
+  margin-bottom: 20px;
+}
+.demand-card {
+  background: var(--bg2);
+  border: 2px solid var(--grey);
+  border-radius: 16px;
+  padding: 20px 22px;
+  width: 100%; max-width: 380px;
+  position: relative;
+  transition: transform .15s, border-color .2s;
+  cursor: default;
+}
+.demand-card.flash-ok { animation: flashOk .4s; }
+.demand-card.flash-err { animation: flashErr .4s; }
+@keyframes flashOk { 0%,100%{background:var(--bg2)} 50%{background:rgba(46,204,113,0.2);border-color:#2ecc71} }
+@keyframes flashErr { 0%,100%{background:var(--bg2)} 50%{background:rgba(192,57,43,0.25);border-color:#c0392b} }
+
+.demand-prio {
+  font-size: 11px; font-weight: 700; letter-spacing: .15em;
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.demand-title {
+  font-size: 22px; font-weight: 700; line-height: 1.25;
+  color: #fff; margin-bottom: 8px;
+}
+.demand-desc {
+  font-size: 14px; color: var(--fg2); line-height: 1.5;
+}
+.demand-urgent {
+  position: absolute; top: 12px; right: 12px;
+  background: var(--red); color: #fff;
+  font-size: 11px; font-weight: 900; letter-spacing: .1em;
+  padding: 3px 8px; border-radius: 999px;
+}
+
+/* bandejas */
+.trays { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.tray {
+  background: var(--bg2); border: 2px solid var(--grey);
+  border-radius: 14px; padding: 14px 10px 12px;
+  text-align: center; cursor: pointer;
+  transition: border-color .15s, background .15s, transform .1s;
+  position: relative;
+}
+.tray:hover, .tray:focus-visible {
+  border-color: var(--tray-color);
+  background: color-mix(in srgb, var(--tray-color) 12%, var(--bg2));
+  transform: translateY(-2px);
+}
+.tray:active { transform: scale(0.96); }
+.tray-icon { font-size: 28px; display: block; margin-bottom: 6px; }
+.tray-name { font-size: 18px; font-weight: 900; color: var(--fg); display: block; }
+.tray-key {
+  position: absolute; top: 8px; right: 8px;
+  background: var(--bg3); border: 1px solid var(--grey2);
+  border-radius: 5px; font-family: 'Courier Prime', monospace;
+  font-size: 13px; font-weight: 700; padding: 1px 7px; color: var(--fg2);
+}
+.tray-count {
+  font-size: 12px; color: var(--fg3); margin-top: 4px; display: block;
+}
+
+/* fila pendente */
+.queue-bar {
+  display: flex; gap: 6px; justify-content: center;
+  flex-wrap: wrap; min-height: 24px;
+}
+.queue-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--grey2);
+}
+.queue-dot.urgent { background: var(--red); }
+
+/* ── TELA GAME OVER ── */
+#screen-over {
+  display: none; min-height: 100vh;
+  flex-direction: column; align-items: center; justify-content: center;
+  padding: 32px 24px; text-align: center;
+}
+.over-title { font-size: 64px; font-weight: 900; color: var(--red); margin-bottom: 4px; }
+.over-sub { font-size: 20px; color: var(--fg2); margin-bottom: 28px; }
+.result-box {
+  background: var(--bg2); border: 1px solid var(--grey);
+  border-radius: 14px; padding: 24px 32px; margin-bottom: 24px;
+  min-width: 260px;
+}
+.result-row { display: flex; justify-content: space-between; gap: 32px; margin-bottom: 10px; font-size: 18px; }
+.result-row:last-child { margin-bottom: 0; }
+.result-label { color: var(--fg2); }
+.result-val { font-weight: 900; color: #fff; }
+.result-val.highlight { color: var(--red); font-size: 22px; }
+.btn-restart {
+  background: var(--red); color: #fff; border: none;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px; font-weight: 900; letter-spacing: .08em;
+  padding: 14px 40px; border-radius: 10px; cursor: pointer;
+  text-transform: uppercase; transition: background .2s, transform .1s;
+}
+.btn-restart:hover { background: var(--red2); }
+
+/* feedback flutuante */
+.feedback {
+  position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 36px; font-weight: 900; pointer-events: none;
+  opacity: 0; z-index: 999;
+}
+.feedback.show { animation: popFade .7s forwards; }
+@keyframes popFade {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
+  50% { opacity: 1; transform: translate(-50%, -60%) scale(1.2); }
+  100% { opacity: 0; transform: translate(-50%, -80%) scale(1); }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ TELA INICIAL ═══════════════ -->
+<div id="screen-start">
+  <div class="game-logo">CGEG · PGE-SP</div>
+  <div class="game-title">GESTÃO<br>NO LIMITE</div>
+  <div class="game-sub">Triagem de Demandas</div>
+
+  <div class="how-to">
+    <h3>COMO JOGAR</h3>
+    <p>Uma demanda aparece. Mande ela para a <strong>área certa</strong> antes do tempo acabar.</p>
+    <p>3 erros e o expediente acabou. Demandas urgentes valem <strong>2× pontos</strong>.</p>
+    <p>Combos multiplicam a pontuação!</p>
+    <div class="key-row">
+      <span class="key-badge">1</span>
+      <span class="key-badge">2</span>
+      <span class="key-badge">3</span>
+      <span class="key-badge">4</span>
+      <span style="font-size:14px;color:var(--fg2);align-self:center;">ou clique/toque</span>
+    </div>
+  </div>
+
+  <button class="btn-start" onclick="startGame()">COMEÇAR ▶</button>
+</div>
+
+<!-- ═══════════════ TELA DE JOGO ═══════════════ -->
+<div id="screen-game" style="display:none;flex-direction:column;">
+
+  <div class="hud">
+    <div>
+      <div class="hud-label">pontos</div>
+      <div class="hud-score" id="score-display">0</div>
+    </div>
+    <div style="text-align:center">
+      <div class="hud-label">combo</div>
+      <div class="hud-combo" id="combo-display">x2</div>
+    </div>
+    <div>
+      <div class="hud-label" style="text-align:right">vidas</div>
+      <div class="hud-lives" id="lives-display">
+        <span class="heart">❤️</span>
+        <span class="heart">❤️</span>
+        <span class="heart">❤️</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="timer-track">
+    <div class="timer-fill" id="timer-fill"></div>
+  </div>
+
+  <div class="card-area">
+    <div class="demand-card" id="demand-card">
+      <div class="demand-prio" id="demand-prio"></div>
+      <div class="demand-title" id="demand-title"></div>
+      <div class="demand-desc" id="demand-desc"></div>
+      <div class="demand-urgent" id="demand-urgent" style="display:none">🔥 URGENTE</div>
+    </div>
+  </div>
+
+  <div class="trays">
+    <div class="tray" style="--tray-color:#c0392b" onclick="classify(0)" tabindex="0">
+      <span class="tray-icon">📋</span>
+      <span class="tray-name">Projetos</span>
+      <span class="tray-key">1</span>
+      <span class="tray-count" id="count-0">0 classificadas</span>
+    </div>
+    <div class="tray" style="--tray-color:#3498db" onclick="classify(1)" tabindex="0">
+      <span class="tray-icon">🤝</span>
+      <span class="tray-name">Reunião</span>
+      <span class="tray-key">2</span>
+      <span class="tray-count" id="count-1">0 classificadas</span>
+    </div>
+    <div class="tray" style="--tray-color:#2ecc71" onclick="classify(2)" tabindex="0">
+      <span class="tray-icon">💻</span>
+      <span class="tray-name">Desenvolvimento</span>
+      <span class="tray-key">3</span>
+      <span class="tray-count" id="count-2">0 classificadas</span>
+    </div>
+    <div class="tray" style="--tray-color:#9b59b6" onclick="classify(3)" tabindex="0">
+      <span class="tray-icon">📊</span>
+      <span class="tray-name">Apoio / Gestão</span>
+      <span class="tray-key">4</span>
+      <span class="tray-count" id="count-3">0 classificadas</span>
+    </div>
+  </div>
+
+  <div class="queue-bar" id="queue-bar"></div>
+</div>
+
+<!-- ═══════════════ GAME OVER ═══════════════ -->
+<div id="screen-over" style="display:none;flex-direction:column;">
+  <div class="over-title">FIM DE<br>EXPEDIENTE</div>
+  <div class="over-sub" id="over-msg">A fila explodiu...</div>
+  <div class="result-box">
+    <div class="result-row">
+      <span class="result-label">Pontuação</span>
+      <span class="result-val highlight" id="res-score">0</span>
+    </div>
+    <div class="result-row">
+      <span class="result-label">Acertos</span>
+      <span class="result-val" id="res-ok">0</span>
+    </div>
+    <div class="result-row">
+      <span class="result-label">Erros</span>
+      <span class="result-val" id="res-err">0</span>
+    </div>
+    <div class="result-row">
+      <span class="result-label">Maior combo</span>
+      <span class="result-val" id="res-combo">0</span>
+    </div>
+    <div class="result-row">
+      <span class="result-label">Precisão</span>
+      <span class="result-val" id="res-acc">—</span>
+    </div>
+  </div>
+  <button class="btn-restart" onclick="startGame()">NOVO EXPEDIENTE ▶</button>
+</div>
+
+<!-- feedback flutuante -->
+<div class="feedback" id="feedback"></div>
+
+<script>
+// ── BANCO DE DEMANDAS ──
+// tray: 0=Projetos, 1=Reunião, 2=Desenvolvimento, 3=Apoio/Gestão
+const DEMANDS = [
+  // Projetos
+  { title: "TAP do projeto de digitalização", desc: "Elaborar Termo de Abertura de Projeto para nova iniciativa da COF.", tray: 0, prio: "Alta" },
+  { title: "Canvas do projeto CGPro 2027", desc: "Preencher canvas estratégico para proposta do próximo edital.", tray: 0, prio: "Média" },
+  { title: "Cronograma do planejamento estratégico", desc: "Mapear entregas e marcos do ciclo de planejamento 2027.", tray: 0, prio: "Alta" },
+  { title: "Relatório de gestão anual", desc: "Consolidar indicadores e resultados da CGEG para o relatório 2026.", tray: 0, prio: "Urgente" },
+  { title: "Proposta de indicadores OKR", desc: "Definir objetivos e resultados-chave para o próximo trimestre.", tray: 0, prio: "Média" },
+  { title: "Mapeamento de riscos do projeto", desc: "Levantar e classificar riscos da iniciativa de transformação digital.", tray: 0, prio: "Alta" },
+  { title: "Plano de comunicação do CGPro", desc: "Estruturar como serão divulgados os resultados do edital.", tray: 0, prio: "Baixa" },
+  { title: "Inventário de projetos ativos", desc: "Atualizar portfólio com status atual de cada iniciativa em curso.", tray: 0, prio: "Média" },
+
+  // Reunião
+  { title: "Pauta do Comitê Estratégico", desc: "Organizar tópicos e materiais para a próxima reunião de comitê.", tray: 1, prio: "Alta" },
+  { title: "Ata da reunião com a COF", desc: "Registrar decisões e encaminhamentos da reunião de alinhamento.", tray: 1, prio: "Média" },
+  { title: "Convite para reunião de kickoff", desc: "Enviar convocação e agenda para início do novo projeto.", tray: 1, prio: "Baixa" },
+  { title: "Alinhamento com a CSAC", desc: "Marcar e preparar reunião sobre fluxo de compras compartilhado.", tray: 1, prio: "Alta" },
+  { title: "Preparar apresentação para chefia", desc: "Montar slides de status para reunião com a Dra. Renata.", tray: 1, prio: "Urgente" },
+  { title: "Reunião de onboarding do estagiário", desc: "Planejar integração e apresentação de ferramentas para novos membros.", tray: 1, prio: "Baixa" },
+  { title: "Workshop de planejamento 2027", desc: "Organizar dinâmica de construção coletiva de metas.", tray: 1, prio: "Alta" },
+  { title: "Alinhamento RENAGEI Conecta MS", desc: "Preparar pauta de alinhamento com equipe do evento interestadual.", tray: 1, prio: "Média" },
+
+  // Desenvolvimento
+  { title: "Bug no app de Teletrabalho", desc: "Usuário relata erro ao submeter solicitação — corrigir com urgência.", tray: 2, prio: "Urgente" },
+  { title: "Nova tela no CGEG Demandas", desc: "Implementar filtro por responsável no painel de demandas.", tray: 2, prio: "Alta" },
+  { title: "Dashboard de mediadores no Power BI", desc: "Atualizar modelo de dados e visuais do controle de mediadores.", tray: 2, prio: "Média" },
+  { title: "Automação de APRs no Power Automate", desc: "Criar fluxo para notificação mensal de licença compensatória.", tray: 2, prio: "Alta" },
+  { title: "Calculadora NPA 2027", desc: "Replicar app de cálculo de acordos para o novo exercício.", tray: 2, prio: "Média" },
+  { title: "App de chamados prediais", desc: "Desenvolver tela de abertura de chamado para manutenção.", tray: 2, prio: "Baixa" },
+  { title: "Integração Firebase + GitHub Pages", desc: "Configurar autenticação e regras de banco para novo repositório.", tray: 2, prio: "Alta" },
+  { title: "Script de exportação do SEI", desc: "Automatizar extração de dados de processos via Power Automate Desktop.", tray: 2, prio: "Média" },
+  { title: "Correção de fórmula no Excel de APRs", desc: "Checar e corrigir cálculo de horas no arquivo de controle.", tray: 2, prio: "Urgente" },
+
+  // Apoio / Gestão
+  { title: "Escala de presença de dezembro", desc: "Organizar e publicar escala de dias presenciais da equipe.", tray: 3, prio: "Alta" },
+  { title: "Controle de férias — janeiro", desc: "Atualizar planilha de férias e comunicar ao RH.", tray: 3, prio: "Média" },
+  { title: "Relatório mensal de indicadores", desc: "Preencher e enviar painel de KPIs para a liderança.", tray: 3, prio: "Alta" },
+  { title: "Levantamento de APRs do mês", desc: "Consolidar horas de licença compensatória de todos os servidores.", tray: 3, prio: "Urgente" },
+  { title: "Atualização do mural da CGEG", desc: "Publicar comunicado e informações do mês nos canais internos.", tray: 3, prio: "Baixa" },
+  { title: "Controle de material de escritório", desc: "Inventariar e solicitar reposição de insumos da equipe.", tray: 3, prio: "Baixa" },
+  { title: "Monitoramento de metas do trimestre", desc: "Verificar andamento dos OKRs e registrar status no sistema.", tray: 3, prio: "Média" },
+  { title: "Envio de documentos ao arquivo", desc: "Separar e encaminhar processos encerrados para arquivamento.", tray: 3, prio: "Baixa" },
+];
+
+// ── ESTADO ──
+let score, lives, combo, maxCombo, errors, correct;
+let queue, currentDemand;
+let timerInterval, timerLeft, timerMax;
+let counts;
+let busy = false;
+
+const TIMER_START = 8000; // ms
+const TIMER_MIN   = 3500;
+const TIMER_DECAY = 120;  // ms a menos por demanda
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startGame() {
+  score = 0; lives = 3; combo = 0; maxCombo = 0;
+  errors = 0; correct = 0; busy = false;
+  counts = [0, 0, 0, 0];
+  queue = shuffle(DEMANDS);
+
+  document.getElementById('screen-start').style.display = 'none';
+  document.getElementById('screen-over').style.display = 'none';
+  const g = document.getElementById('screen-game');
+  g.style.display = 'flex';
+
+  updateHUD();
+  nextDemand();
+}
+
+function updateHUD() {
+  document.getElementById('score-display').textContent = score;
+  const lh = document.getElementById('lives-display');
+  lh.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const s = document.createElement('span');
+    s.className = 'heart';
+    s.textContent = i < lives ? '❤️' : '🖤';
+    lh.appendChild(s);
+  }
+  counts.forEach((c, i) => {
+    document.getElementById(`count-${i}`).textContent = `${c} classificada${c !== 1 ? 's' : ''}`;
+  });
+}
+
+function nextDemand() {
+  if (busy) return;
+  clearInterval(timerInterval);
+
+  if (queue.length === 0) queue = shuffle(DEMANDS);
+  currentDemand = queue.pop();
+
+  const isUrgent = currentDemand.prio === 'Urgente';
+  document.getElementById('demand-prio').textContent = currentDemand.prio;
+  document.getElementById('demand-prio').style.color = prioColor(currentDemand.prio);
+  document.getElementById('demand-title').textContent = currentDemand.title;
+  document.getElementById('demand-desc').textContent = currentDemand.desc;
+  document.getElementById('demand-urgent').style.display = isUrgent ? '' : 'none';
+
+  // timer
+  const nth = correct + errors;
+  timerMax = Math.max(TIMER_MIN, TIMER_START - nth * TIMER_DECAY);
+  timerLeft = timerMax;
+  updateTimerBar();
+
+  timerInterval = setInterval(() => {
+    timerLeft -= 100;
+    updateTimerBar();
+    if (timerLeft <= 0) {
+      clearInterval(timerInterval);
+      loseLife("⏰ Tempo esgotado!");
+    }
+  }, 100);
+}
+
+function updateTimerBar() {
+  const pct = Math.max(0, timerLeft / timerMax * 100);
+  const fill = document.getElementById('timer-fill');
+  fill.style.width = pct + '%';
+  if (pct < 30) fill.style.background = 'linear-gradient(90deg,#c0392b,#e74c3c)';
+  else if (pct < 60) fill.style.background = 'linear-gradient(90deg,#e67e22,#f1c40f)';
+  else fill.style.background = 'linear-gradient(90deg,#c0392b,#e05a3a)';
+}
+
+function prioColor(p) {
+  return { Urgente: '#e74c3c', Alta: '#e67e22', Média: '#f1c40f', Baixa: '#3498db' }[p] || '#fff';
+}
+
+function classify(trayIdx) {
+  if (busy || !currentDemand) return;
+  clearInterval(timerInterval);
+  busy = true;
+
+  const isUrgent = currentDemand.prio === 'Urgente';
+  const correct_tray = currentDemand.tray === trayIdx;
+
+  if (correct_tray) {
+    combo++;
+    if (combo > maxCombo) maxCombo = combo;
+    const mult = isUrgent ? 2 : 1;
+    const pts = (10 + Math.floor(timerLeft / 200)) * mult * Math.max(1, Math.floor(combo / 3));
+    score += pts;
+    correct++;
+    counts[trayIdx]++;
+
+    flashCard('flash-ok');
+    showFeedback(combo >= 6 ? '🔥 COMBO!' : combo >= 3 ? '✅ ÓTIMO!' : '✅', '#2ecc71');
+    showCombo(combo);
+  } else {
+    combo = 0;
+    errors++;
+    loseLifeNow(currentDemand.tray);
+    flashCard('flash-err');
+    showFeedback('❌', '#c0392b');
+    document.getElementById('combo-display').classList.remove('show');
+  }
+
+  updateHUD();
+  setTimeout(() => {
+    busy = false;
+    if (lives > 0) nextDemand();
+  }, 500);
+}
+
+function loseLife(msg) {
+  busy = true;
+  combo = 0;
+  errors++;
+  lives--;
+  document.getElementById('combo-display').classList.remove('show');
+  showFeedback(msg || '❌', '#c0392b');
+  updateHUD();
+  if (lives <= 0) {
+    setTimeout(gameOver, 600);
+  } else {
+    setTimeout(() => { busy = false; nextDemand(); }, 700);
+  }
+}
+
+function loseLifeNow(correctTray) {
+  lives--;
+  if (lives <= 0) setTimeout(gameOver, 500);
+}
+
+function flashCard(cls) {
+  const c = document.getElementById('demand-card');
+  c.classList.remove('flash-ok', 'flash-err');
+  void c.offsetWidth;
+  c.classList.add(cls);
+  setTimeout(() => c.classList.remove(cls), 400);
+}
+
+function showFeedback(text, color) {
+  const el = document.getElementById('feedback');
+  el.textContent = text;
+  el.style.color = color;
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+}
+
+function showCombo(n) {
+  const el = document.getElementById('combo-display');
+  if (n >= 3) {
+    el.textContent = `x${Math.max(1, Math.floor(n / 3))}`;
+    el.classList.add('show');
+  } else {
+    el.classList.remove('show');
+  }
+}
+
+function gameOver() {
+  clearInterval(timerInterval);
+  document.getElementById('screen-game').style.display = 'none';
+  const over = document.getElementById('screen-over');
+  over.style.display = 'flex';
+
+  const total = correct + errors;
+  const acc = total > 0 ? Math.round(correct / total * 100) : 0;
+
+  document.getElementById('over-msg').textContent =
+    score > 500 ? '🏆 Expediente produtivo!' :
+    score > 200 ? '😅 Deu pra gerir...' :
+    'A fila explodiu... 📂';
+
+  document.getElementById('res-score').textContent = score;
+  document.getElementById('res-ok').textContent = correct;
+  document.getElementById('res-err').textContent = errors;
+  document.getElementById('res-combo').textContent = maxCombo;
+  document.getElementById('res-acc').textContent = acc + '%';
+}
+
+// teclado
+document.addEventListener('keydown', e => {
+  if (['1','2','3','4'].includes(e.key)) classify(+e.key - 1);
+});
+</script>
+</body>
+</html>
