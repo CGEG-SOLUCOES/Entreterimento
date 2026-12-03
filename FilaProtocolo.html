@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fila do Protocolo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: arcade de repartição, rápido e bem-humorado
+   IDEA: balcão de protocolo; papéis chegam numa pilha e você carimba e manda pra bandeja certa
+   PICTURE: folha de papel grande com carimbo, pilha crescendo atrás, 4 bandejas embaixo
+   COLOUR and TYPE: branco, preto e vermelho de SP + 2 cores de bandeja; Barlow Condensed e Courier no papel
+   LAYOUT: placar, pilha, documento, bandejas 2x2 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f11);--ink:light-dark(#111,#f1f1f1);--mute:light-dark(#5d5d63,#a9a9b1);--red:#d0142c;--blue:#2459c4;--amber:#c98a00;--panel:light-dark(#f4f4f5,#19191d);--line:light-dark(#e4e4e7,#2a2a30);--paper:light-dark(#ffffff,#f3f1ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 24px;display:flex;flex-direction:column;gap:12px;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+h1{font:700 32px/1.05 "Barlow Condensed",sans-serif;margin:0}h1 b{color:var(--red)}
+.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hud div{background:var(--panel);border-radius:12px;padding:6px 10px}
+.hud small{display:block;font-size:13px;color:var(--mute)}
+.hud strong{font:700 24px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.lives span{color:var(--red)}.lives span.off{color:var(--line)}
+.queue{display:flex;align-items:center;gap:10px}
+.qbar{flex:1;height:12px;border-radius:8px;background:var(--line);overflow:hidden}
+.qbar i{display:block;height:100%;width:0;background:var(--ink);transition:width .25s}
+.qbar i.hot{background:var(--red)}
+.qtxt{font-size:14px;color:var(--mute);white-space:nowrap}
+.desk{position:relative;border-radius:20px;background:var(--panel);padding:22px 18px 18px;min-height:250px;display:grid;place-items:center;overflow:hidden}
+.stack{position:absolute;inset:0;pointer-events:none}
+.stack b{position:absolute;left:50%;width:min(300px,82%);height:150px;top:22px;background:var(--paper);border:1.5px solid rgba(0,0,0,.25);border-radius:6px}
+.doc{position:relative;width:min(320px,100%);background:var(--paper);color:#151515;border-radius:8px;border:1.5px solid rgba(0,0,0,.35);
+ box-shadow:0 10px 24px rgba(0,0,0,.2);padding:16px 18px 18px;font-family:"Courier Prime",monospace;transition:transform .28s,opacity .28s}
+.doc .top{display:flex;justify-content:space-between;font-size:13px;color:#555;border-bottom:1.5px dashed #999;padding-bottom:6px;margin-bottom:10px}
+.doc h2{font:700 21px/1.2 "Courier Prime",monospace;margin:0 0 8px}
+.doc p{margin:0;font-size:14px;line-height:1.4;color:#333}
+.doc .urg{position:absolute;right:-6px;top:38px;transform:rotate(12deg);border:3px solid var(--red);color:var(--red);font:700 16px/1 "Barlow Condensed",sans-serif;padding:4px 8px;border-radius:4px;background:rgba(255,255,255,.7)}
+.stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-14deg) scale(1.6);opacity:0;font:700 34px/1 "Barlow Condensed",sans-serif;padding:6px 14px;border:4px solid;border-radius:6px;pointer-events:none;transition:.18s}
+.stamp.ok{color:#1d7a3a;border-color:#1d7a3a}.stamp.no{color:var(--red);border-color:var(--red)}
+.stamp.show{opacity:.95;transform:translate(-50%,-50%) rotate(-14deg) scale(1)}
+.trays{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tray{text-align:left;min-height:84px;border-radius:14px;border:0;padding:10px 12px 10px 14px;color:#fff;cursor:pointer;font-family:Barlow,sans-serif;position:relative;box-shadow:inset 0 -6px 0 rgba(0,0,0,.22)}
+.tray b{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif}
+.tray span{font-size:13px;opacity:.9;line-height:1.3;display:block;margin-top:3px}
+.tray kbd{position:absolute;right:10px;top:8px;font:600 13px Barlow,sans-serif;opacity:.7}
+.tray:active{transform:translateY(2px)}
+.tray:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.t0{background:var(--red)}.t1{background:#1f1f22}.t2{background:var(--blue)}.t3{background:var(--amber)}
+.tray.flash{animation:fl .3s}@keyframes fl{50%{filter:brightness(1.4)}}
+.screen{position:relative;text-align:center;background:var(--paper);color:#151515;border-radius:10px;border:1.5px solid rgba(0,0,0,.35);padding:22px 18px;width:min(330px,100%);box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.screen h2{font:700 30px/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px;color:var(--red)}
+.screen p{margin:0 0 12px;font-size:15px}
+.screen .big{font:700 54px/1 "Barlow Condensed",sans-serif;margin:6px 0 0}
+.screen small{display:block;color:#555;margin-bottom:14px}
+.go{font:700 18px Barlow,sans-serif;min-height:50px;padding:10px 26px;border-radius:14px;border:0;background:var(--red);color:#fff;cursor:pointer}
+.foot{font-size:13px;color:var(--mute);text-align:center;margin:0}
+@media(prefers-reduced-motion:reduce){.doc,.stamp,.qbar i{transition:none}.tray.flash{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header><h1>Fila do <b>Protocolo</b></h1></header>
+ <div class="hud">
+  <div><small>Pontos</small><strong id="pts">0</strong></div>
+  <div><small>Combo</small><strong id="combo">x1</strong></div>
+  <div class="lives"><small>Erros</small><strong id="lives"></strong></div>
+ </div>
+ <div class="queue"><div class="qbar"><i id="qbar"></i></div><span class="qtxt" id="qtxt">Na fila: 0/12</span></div>
+ <div class="desk" id="desk"></div>
+ <div class="trays" id="trays"></div>
+ <p class="foot">Protótipo com documentos fictícios. No computador, use as teclas 1 a 4.</p>
+</div>
+<script>
+{
+const T=[
+ ['Contencioso','citações, intimações, recursos'],
+ ['Dívida Ativa','CDA, parcelamento, penhora'],
+ ['Consultoria','pareceres, contratos, licitação'],
+ ['Recursos Humanos','férias, licenças, ponto']
+];
+const D=[
+ [0,'Mandado de citação','Estado citado em ação de indenização. Prazo para contestar.'],
+ [0,'Intimação de audiência','Audiência de conciliação designada na Vara da Fazenda Pública.'],
+ [0,'Sentença desfavorável','Juízo condenou o Estado. Avaliar recurso de apelação.'],
+ [0,'Liminar concedida','Juiz determinou fornecimento de medicamento em 48h.'],
+ [0,'Contrarrazões','Parte contrária recorreu. Prazo para responder.'],
+ [0,'Mandado de segurança','Servidor impetrou contra ato do Secretário.'],
+ [0,'Embargos de declaração','Decisão com omissão apontada pela parte autora.'],
+ [1,'Certidão de Dívida Ativa','Inscrição de débito de ICMS não pago por empresa.'],
+ [1,'Pedido de parcelamento','Contribuinte quer dividir débito em 60 vezes.'],
+ [1,'Protesto de título','Encaminhar CDA para protesto em cartório.'],
+ [1,'Penhora de bens','Oficial localizou veículos em nome do devedor.'],
+ [1,'Execução fiscal','Ajuizar cobrança de IPVA atrasado.'],
+ [1,'Pedido de certidão negativa','Empresa precisa da certidão para licitar.'],
+ [1,'Redirecionamento ao sócio','Empresa fechou irregularmente. Incluir sócio.'],
+ [2,'Pedido de parecer','Secretaria pergunta se pode prorrogar contrato vencido.'],
+ [2,'Minuta de contrato','Revisar cláusulas antes da assinatura.'],
+ [2,'Dúvida sobre edital','Pregão com exigência que pode restringir a disputa.'],
+ [2,'Convênio com município','Análise jurídica de repasse para obra.'],
+ [2,'Consulta sobre doação','Órgão quer aceitar doação de equipamentos.'],
+ [2,'Termo aditivo','Acréscimo de 20% no valor do contrato de obra.'],
+ [3,'Pedido de férias','Servidor quer marcar férias para janeiro.'],
+ [3,'Atestado médico','Afastamento de 3 dias para registro.'],
+ [3,'Licença-prêmio','Pedido de fruição de 30 dias.'],
+ [3,'Banco de horas','Compensação de horas trabalhadas no evento.'],
+ [3,'Mudança de lotação','Servidora pede transferência de unidade.'],
+ [3,'Correção de ponto','Esqueceu de registrar a saída na sexta.']
+];
+const MAX=12,$=id=>document.getElementById(id);
+let q,pts,combo,errs,rate,timer,cur,busy,playing=false,best=0,sorted;
+try{best=+localStorage.getItem('fpBest')||0}catch(e){}
+
+$('trays').innerHTML=T.map((t,i)=>`<button class="tray t${i}" data-i="${i}"><kbd>${i+1}</kbd><b>${t[0]}</b><span>${t[1]}</span></button>`).join('');
+$('trays').onclick=e=>{const b=e.target.closest('.tray');if(b)pick(+b.dataset.i)};
+document.addEventListener('keydown',e=>{const k=+e.key;if(k>=1&&k<=4)pick(k-1);if(e.key==='Enter'&&!playing)start()});
+
+function rnd(){const d=D[Math.random()*D.length|0];return{d,urg:Math.random()<.15,n:String(Math.random()*9e5+1e5|0)}}
+function hud(){
+ $('pts').textContent=pts;$('combo').textContent='x'+combo;
+ $('lives').innerHTML=[0,1,2].map(i=>`<span class="${i<errs?'':'off'}">✕</span>`).join(' ');
+ const f=q.length/MAX*100;$('qbar').style.width=f+'%';$('qbar').className=f>=70?'hot':'';
+ $('qtxt').textContent=`Na fila: ${q.length}/${MAX}`;
+}
+function stackHTML(){
+ const k=Math.min(q.length,6);let s='';
+ for(let i=0;i<k;i++)s+=`<b style="transform:translateX(-50%) rotate(${(i%2?1:-1)*(2+i*1.3)}deg) translateY(${-i*2}px)"></b>`;
+ return `<div class="stack">${s}</div>`;
+}
+function show(){
+ if(!q.length){$('desk').innerHTML=stackHTML()+`<p style="color:var(--mute);position:relative">Mesa limpa! Aguardando documentos…</p>`;cur=null;return}
+ cur=q[0];
+ $('desk').innerHTML=stackHTML()+`<div class="doc" id="doc"><div class="top"><span>PROTOCOLO Nº ${cur.n}</span><span>2026</span></div><h2></h2><p></p>${cur.urg?'<div class="urg">URGENTE x2</div>':''}<div class="stamp" id="stamp"></div></div>`;
+ $('doc').querySelector('h2').textContent=cur.d[1];$('doc').querySelector('p').textContent=cur.d[2];
+}
+function spawn(){
+ if(!playing)return;
+ q.push(rnd());
+ if(q.length>MAX)return end('A fila explodiu! O protocolo virou uma montanha de papel.');
+ if(q.length===1)show();else{const st=$('desk').querySelector('.stack');if(st)st.outerHTML=stackHTML()}
+ hud();timer=setTimeout(spawn,rate);
+}
+function pick(i){
+ if(!playing||busy||!cur)return;
+ busy=true;
+ const ok=cur.d[0]===i,st=$('stamp'),doc=$('doc');
+ document.querySelector('.t'+i).classList.add('flash');setTimeout(()=>document.querySelector('.t'+i)?.classList.remove('flash'),300);
+ st.textContent=ok?'DEFERIDO':'ERRADO';st.className='stamp show '+(ok?'ok':'no');
+ if(ok){pts+=10*combo*(cur.urg?2:1);combo=Math.min(5,combo+(++sorted%3===0?1:0));rate=Math.max(650,rate*.96)}
+ else{errs++;combo=1;sorted=0}
+ hud();
+ setTimeout(()=>{
+  if(errs>=3)return end(`Três documentos na bandeja errada. Um deles era "${cur.d[1]}": ia pra ${T[cur.d[0]][0]}.`);
+  doc.style.transform=`translate(${(i%2?1:-1)*60}%,80%) rotate(${i%2?18:-18}deg) scale(.5)`;doc.style.opacity='0';
+  setTimeout(()=>{q.shift();busy=false;show();hud()},220);
+ },ok?260:600);
+}
+function end(msg){
+ playing=false;clearTimeout(timer);
+ if(pts>best){best=pts;try{localStorage.setItem('fpBest',best)}catch(e){}}
+ $('desk').innerHTML=`<div class="screen"><h2>Expediente encerrado</h2><p></p><div class="big">${pts}</div><small>pontos · recorde ${best}</small><button class="go" id="go">Jogar de novo</button></div>`;
+ $('desk').querySelector('p').textContent=msg;$('go').onclick=start;$('go').focus();
+}
+function start(){
+ q=[];pts=0;combo=1;errs=0;rate=2300;busy=false;sorted=0;playing=true;clearTimeout(timer);
+ for(let i=0;i<3;i++)q.push(rnd());
+ show();hud();timer=setTimeout(spawn,rate);
+}
+function intro(){
+ q=[];pts=0;combo=1;errs=0;hud();
+ $('desk').innerHTML=`<div class="screen"><h2>Bom dia, protocolo!</h2><p>Os documentos vão chegar sem parar. Leia e mande cada um pra bandeja certa. Errou 3 vezes ou a fila passou de ${MAX}, acabou.</p><small>Acertos seguidos aumentam o combo. Urgentes valem o dobro.</small><button class="go" id="go">Abrir o balcão</button></div>`;
+ $('go').onclick=start;
+}
+document.addEventListener('visibilitychange',()=>{if(!playing)return;if(document.hidden)clearTimeout(timer);else timer=setTimeout(spawn,rate)});
+intro();
+}
+</script>
+</body>
+</html>

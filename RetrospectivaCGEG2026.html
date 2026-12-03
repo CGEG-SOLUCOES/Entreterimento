@@ -1,0 +1,608 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<title>Retrospectiva CGEG 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Space+Grotesk:wght@700;900&display=swap">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --card: #13131a;
+  --card2: #1a1a24;
+  --accent: #1db97a;
+  --accent2: #3b5bff;
+  --accent3: #e67e22;
+  --accent4: #e91e63;
+  --fg: #ffffff;
+  --fg2: rgba(255,255,255,0.6);
+  --fg3: rgba(255,255,255,0.3);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+}
+.slide {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: max(48px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(72px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+.slide-inner { max-width: 540px; width: 100%; z-index: 1; }
+.nav {
+  position: fixed;
+  bottom: max(28px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 100;
+  background: rgba(10,10,15,0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 999px;
+  padding: 10px 18px;
+}
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--fg3);
+  cursor: pointer;
+  transition: all .3s;
+  border: none;
+}
+.dot.active { background: var(--accent); width: 24px; border-radius: 4px; }
+.arrow {
+  position: fixed;
+  bottom: max(28px, env(safe-area-inset-bottom, 0px));
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--fg2);
+  font-size: 22px;
+  z-index: 100;
+  padding: 10px 16px;
+  transition: color .2s;
+}
+.arrow:hover { color: var(--fg); }
+#arrow-prev { left: max(16px, env(safe-area-inset-left, 0px)); }
+#arrow-next { right: max(16px, env(safe-area-inset-right, 0px)); }
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.18;
+  pointer-events: none;
+}
+.label {
+  font-size: 11px; font-weight: 700; letter-spacing: .15em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 16px;
+}
+.big-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(72px, 20vw, 128px);
+  font-weight: 900; line-height: 1; letter-spacing: -.04em; margin-bottom: 16px;
+}
+.headline {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(28px, 7vw, 48px);
+  font-weight: 900; line-height: 1.1; letter-spacing: -.02em; margin-bottom: 12px;
+}
+.sub { font-size: 15px; color: var(--fg2); line-height: 1.6; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 16px; border-radius: 999px; font-weight: 700;
+  font-size: 13px; background: rgba(255,255,255,0.07); margin: 4px;
+}
+.bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; text-align: left; }
+.bar-label { font-size: 13px; font-weight: 600; min-width: 100px; flex-shrink: 0; }
+.bar-track { flex: 1; height: 10px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; }
+.bar-val { font-size: 13px; font-weight: 700; min-width: 32px; text-align: right; color: var(--fg2); }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.stat-box {
+  background: var(--card2); border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 20px; padding: 22px 16px 18px;
+}
+.stat-box .n { font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+.stat-box .t { font-size: 12px; color: var(--fg2); font-weight: 600; }
+.person-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 16px; border-radius: 16px;
+  background: var(--card2); margin-bottom: 10px; text-align: left;
+}
+.person-num { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 900; color: var(--fg3); min-width: 28px; }
+.person-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 15px; flex-shrink: 0;
+}
+.person-name { font-weight: 700; font-size: 15px; }
+.person-sub { font-size: 12px; color: var(--fg2); }
+.person-badge {
+  margin-left: auto; font-size: 12px; font-weight: 700;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(255,255,255,0.08); flex-shrink: 0;
+}
+.ring-wrap { position: relative; width: 160px; height: 160px; margin: 0 auto 20px; }
+.ring-wrap svg { transform: rotate(-90deg); }
+.ring-label { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; }
+.month-row { display: flex; align-items: flex-end; gap: 8px; height: 80px; margin-bottom: 10px; }
+.month-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.month-bar { width: 100%; border-radius: 6px 6px 0 0; min-height: 4px; }
+.month-name { font-size: 10px; color: var(--fg3); font-weight: 600; }
+/* TEAM SLIDE */
+.team-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: 12px 8px; max-width: 500px; width: 100%; margin: 0 auto;
+}
+@media (max-width: 420px) { .team-grid { grid-template-columns: repeat(4, 1fr); } }
+.member-card { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.avatar-wrap {
+  width: 80px; height: 92px; border-radius: 18px;
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.08);
+  overflow: hidden; display: flex; align-items: flex-end; justify-content: center;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+.avatar-wrap:hover { transform: translateY(-4px) scale(1.05); box-shadow: 0 12px 32px rgba(29,185,122,0.25); border-color: var(--accent); }
+.member-name { font-size: 11px; font-weight: 700; color: var(--fg2); text-align: center; }
+/* COMITE slide */
+.timeline-item {
+  display: flex; gap: 16px; text-align: left; margin-bottom: 16px;
+  padding: 14px 16px; border-radius: 16px; background: var(--card2);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.timeline-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 5px; }
+.timeline-date { font-size: 11px; color: var(--accent); font-weight: 700; margin-bottom: 2px; letter-spacing: .05em; }
+.timeline-title { font-size: 14px; font-weight: 700; }
+.progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); z-index: 200; transition: width .4s; }
+/* COVER */
+#s0 { background: linear-gradient(145deg, #0d0d1a 0%, #0a0a0f 60%); }
+#s0 .logo-wrap {
+  width: 80px; height: 80px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 24px; display: flex; align-items: center; justify-content: center;
+  font-size: 36px; margin: 0 auto 32px; box-shadow: 0 0 60px rgba(29,185,122,0.3);
+}
+@keyframes fadeUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+.slide-inner > * { opacity: 0; animation: fadeUp .6s forwards; }
+.slide-inner > *:nth-child(1) { animation-delay: .1s; }
+.slide-inner > *:nth-child(2) { animation-delay: .22s; }
+.slide-inner > *:nth-child(3) { animation-delay: .34s; }
+.slide-inner > *:nth-child(4) { animation-delay: .46s; }
+.slide-inner > *:nth-child(5) { animation-delay: .58s; }
+.slide-inner > *:nth-child(6) { animation-delay: .70s; }
+.slide-inner > *:nth-child(7) { animation-delay: .82s; }
+</style>
+
+<div class="progress-bar" id="progress"></div>
+
+<!-- S0: CAPA -->
+<section class="slide" id="s0">
+  <div class="blob" style="width:400px;height:400px;background:#c0392b;top:-100px;right:-100px;opacity:0.15;"></div>
+  <div class="blob" style="width:300px;height:300px;background:#3d3d3d;bottom:-80px;left:-80px;opacity:0.12;"></div>
+  <div class="slide-inner">
+    <!-- Logo CGEG animado -->
+    <div style="width:110px;height:110px;margin:0 auto 28px;position:relative;">
+      <svg viewBox="0 0 200 200" width="110" height="110" style="display:block;">
+        <defs>
+          <style>
+            .spin-logo { animation: spinLogo 6s linear infinite; transform-origin: 100px 100px; }
+            @keyframes spinLogo { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+          </style>
+        </defs>
+        <g class="spin-logo">
+          <!-- Pá 1 vermelha (topo-esquerda) -->
+          <path d="M100,100 C100,100 60,30 95,15 C130,0 155,40 140,70 C125,100 100,100 100,100Z" fill="#c0392b"/>
+          <!-- Pá 2 cinza escura (topo-direita) -->
+          <path d="M100,100 C100,100 165,65 175,100 C185,135 150,165 120,150 C90,135 100,100 100,100Z" fill="#3d3d3d"/>
+          <!-- Pá 3 vermelha (baixo-direita) -->
+          <path d="M100,100 C100,100 150,165 115,180 C80,195 50,160 65,130 C80,100 100,100 100,100Z" fill="#c0392b" opacity="0.85"/>
+          <!-- Pá 4 cinza (baixo-esquerda) -->
+          <path d="M100,100 C100,100 35,130 25,95 C15,60 50,35 80,50 C110,65 100,100 100,100Z" fill="#3d3d3d" opacity="0.85"/>
+          <!-- Círculo central branco -->
+          <circle cx="100" cy="100" r="22" fill="#0a0a0f"/>
+          <circle cx="100" cy="100" r="14" fill="white" opacity="0.1"/>
+        </g>
+      </svg>
+    </div>
+    <div class="label" style="color:#c0392b;">CGEG · PGE-SP</div>
+    <div class="headline" style="font-size:clamp(40px,10vw,72px);">Retrospectiva<br>2026</div>
+    <p class="sub">Um ano de gestão, projetos e entregas.<br>Veja o que a equipe construiu.</p>
+    <div style="margin-top:24px;font-size:11px;color:var(--fg3);font-weight:700;letter-spacing:.2em;text-transform:uppercase;">Janeiro — Dezembro 2026</div>
+  </div>
+</section>
+
+<!-- S1: TOTAL DE DEMANDAS -->
+<section class="slide" id="s1">
+  <div class="blob" style="width:500px;height:500px;background:var(--accent);top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+  <div class="slide-inner">
+    <div class="label">O ano em números</div>
+    <div class="big-num" style="background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">375</div>
+    <div class="headline">demandas<br>registradas</div>
+    <p class="sub">De reuniões a projetos estratégicos,<br>a CGEG documentou cada entrega.</p>
+  </div>
+</section>
+
+<!-- S2: TAXA DE CONCLUSÃO -->
+<section class="slide" id="s2">
+  <div class="blob" style="width:350px;height:350px;background:#1db97a;bottom:-80px;right:-80px;opacity:0.15;"></div>
+  <div class="slide-inner">
+    <div class="label">Taxa de conclusão</div>
+    <div class="ring-wrap">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="64" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="14"/>
+        <circle cx="80" cy="80" r="64" fill="none" stroke="url(#rg)" stroke-width="14"
+          stroke-dasharray="402" stroke-dashoffset="112" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#1db97a"/>
+            <stop offset="100%" stop-color="#3b5bff"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="ring-label">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:900;">72%</div>
+        <div style="font-size:11px;color:var(--fg2);font-weight:600;">concluídas</div>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="n" style="color:var(--accent);">211</div><div class="t">✅ Concluídas</div></div>
+      <div class="stat-box"><div class="n" style="color:var(--accent2);">42</div><div class="t">🔄 Em Andamento</div></div>
+      <div class="stat-box"><div class="n" style="color:var(--fg2);">74</div><div class="t">⏳ Não Iniciadas</div></div>
+      <div class="stat-box"><div class="n" style="color:var(--accent3);">31</div><div class="t">📊 Parcialmente</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- S3: RITMO DO ANO -->
+<section class="slide" id="s3">
+  <div class="blob" style="width:400px;height:400px;background:var(--accent2);top:-100px;left:-100px;opacity:0.12;"></div>
+  <div class="slide-inner">
+    <div class="label">O ritmo do ano</div>
+    <div class="headline">Junho foi o<br>mês mais intenso</div>
+    <div style="margin:24px 0 8px;">
+      <div class="month-row" id="month-chart"></div>
+    </div>
+    <p class="sub">148 demandas criadas só em junho —<br>pico de atividade da equipe em 2026.</p>
+  </div>
+</section>
+
+<!-- S4: MVP DA EQUIPE -->
+<section class="slide" id="s4">
+  <div class="blob" style="width:350px;height:350px;background:var(--accent4);top:-80px;right:-60px;opacity:0.12;"></div>
+  <div class="slide-inner">
+    <div class="label">Quem mais entregou</div>
+    <div class="headline">Top entregas<br>por pessoa</div>
+    <div id="person-list" style="margin-top:20px;"></div>
+  </div>
+</section>
+
+<!-- S5: TIPOS DE TRABALHO -->
+<section class="slide" id="s5">
+  <div class="blob" style="width:350px;height:350px;background:var(--accent3);bottom:-60px;left:-60px;opacity:0.12;"></div>
+  <div class="slide-inner">
+    <div class="label">O que a equipe fez</div>
+    <div class="headline">Tipos de<br>trabalho</div>
+    <div id="tipo-bars" style="margin-top:24px;"></div>
+  </div>
+</section>
+
+<!-- S6: DEPTO -->
+<section class="slide" id="s6">
+  <div class="blob" style="width:450px;height:450px;background:var(--accent2);top:50%;left:50%;transform:translate(-50%,-50%);opacity:0.1;"></div>
+  <div class="slide-inner">
+    <div class="label">Onde a energia foi</div>
+    <div class="headline">Dois departamentos,<br>uma equipe</div>
+    <div style="display:flex;gap:16px;margin:28px 0 20px;justify-content:center;">
+      <div class="stat-box" style="flex:1;">
+        <div class="n" style="color:var(--accent2);">269</div>
+        <div class="t" style="font-size:13px;margin-top:6px;">Escritório de Projetos</div>
+        <div style="font-size:11px;color:var(--fg3);margin-top:2px;">72%</div>
+      </div>
+      <div class="stat-box" style="flex:1;">
+        <div class="n" style="color:var(--accent3);">106</div>
+        <div class="t" style="font-size:13px;margin-top:6px;">Escritório de Processos</div>
+        <div style="font-size:11px;color:var(--fg3);margin-top:2px;">28%</div>
+      </div>
+    </div>
+    <p class="sub">O APIS mapeou COF, CSAC e CGP.<br>Projetos consolidou o portfólio estratégico.</p>
+  </div>
+</section>
+
+<!-- S7: COMITÊ DE GESTÃO ESTRATÉGICA -->
+<section class="slide" id="s7">
+  <div class="blob" style="width:350px;height:350px;background:var(--accent);top:-80px;left:-60px;opacity:0.12;"></div>
+  <div class="slide-inner">
+    <div class="label">Governança estratégica</div>
+    <div class="headline">4 reuniões do<br>Comitê em 2026</div>
+    <div style="margin-top:20px;">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div>
+          <div class="timeline-date">28 MAIO 2026 · 1ª REUNIÃO ORDINÁRIA</div>
+          <div class="timeline-title">Apresentação do portfólio estratégico à Administração Superior</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:var(--accent2);"></div>
+        <div>
+          <div class="timeline-date" style="color:var(--accent2);">AGOSTO 2026 · 2ª REUNIÃO ORDINÁRIA</div>
+          <div class="timeline-title">Entrega do Comunica PGE e início do PGE em Redes</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:var(--accent3);"></div>
+        <div>
+          <div class="timeline-date" style="color:var(--accent3);">31 AGO 2026 · REUNIÃO EXTRAORDINÁRIA</div>
+          <div class="timeline-title">Aprovação do projeto PGE em Redes</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:var(--accent4);"></div>
+        <div>
+          <div class="timeline-date" style="color:var(--accent4);">04 NOV 2026 · REUNIÃO EXTRAORDINÁRIA</div>
+          <div class="timeline-title">PGE Digital 2030 e referencial estratégico de TI aprovado</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- S8: MAPEAMENTOS APIS -->
+<section class="slide" id="s8">
+  <div class="blob" style="width:400px;height:400px;background:var(--accent3);bottom:-80px;right:-80px;opacity:0.12;"></div>
+  <div class="slide-inner">
+    <div class="label">Escritório de Processos · APIS</div>
+    <div class="headline">3 Coordenadorias<br>mapeadas</div>
+    <div style="margin:28px 0;">
+      <div class="bar-row">
+        <div class="bar-label" style="min-width:60px;">COF</div>
+        <div class="bar-track"><div class="bar-fill" style="width:67%;background:var(--accent);"></div></div>
+        <div class="bar-val">67%</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label" style="min-width:60px;">CGP</div>
+        <div class="bar-track"><div class="bar-fill" style="width:45%;background:var(--accent2);"></div></div>
+        <div class="bar-val">45%</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label" style="min-width:60px;">CSAC</div>
+        <div class="bar-track"><div class="bar-fill" style="width:38%;background:var(--accent3);"></div></div>
+        <div class="bar-val">38%</div>
+      </div>
+    </div>
+    <p class="sub">Fluxos mapeados, gargalos identificados<br>e POPs com NPS de <strong style="color:var(--accent);">73</strong> na 1ª oficina.</p>
+  </div>
+</section>
+
+<!-- S9: SOLUÇÕES DIGITAIS -->
+<section class="slide" id="s9">
+  <div class="blob" style="width:350px;height:350px;background:var(--accent);bottom:-60px;right:-60px;opacity:0.12;"></div>
+  <div class="slide-inner">
+    <div class="label">Transformação digital em 2026</div>
+    <div class="headline">12 soluções<br>entregues</div>
+    <div style="margin-top:16px;text-align:left;">
+      <div class="chip" style="background:rgba(29,185,122,.12);color:var(--accent);">⚡ CGEG Demandas</div>
+      <div class="chip" style="background:rgba(59,91,255,.12);color:#8899ff;">📊 PGA · Plataforma de Atividades</div>
+      <div class="chip" style="background:rgba(142,68,173,.12);color:#c39bd3;">📋 Catalogação de Pareceres</div>
+      <div class="chip" style="background:rgba(230,126,34,.12);color:var(--accent3);">💼 Teletrabalho</div>
+      <div class="chip" style="background:rgba(231,76,60,.12);color:#e74c3c;">🧮 Calculadora NPA</div>
+      <div class="chip" style="background:rgba(241,196,15,.12);color:#f1c40f;">📋 RAC Nova Sistemática</div>
+      <div class="chip" style="background:rgba(29,185,122,.08);color:var(--accent);">👥 Contadores Credenciados</div>
+      <div class="chip" style="background:rgba(59,91,255,.08);color:#8899ff;">🗺️ PGE em Campo 2026</div>
+      <div class="chip" style="background:rgba(142,68,173,.08);color:#c39bd3;">🌐 RENAGEI Conecta MS</div>
+      <div class="chip" style="background:rgba(230,126,34,.08);color:var(--accent3);">⚖️ Sumário de Teses</div>
+      <div class="chip" style="background:rgba(231,76,60,.08);color:#e74c3c;">🎓 SEGE · Sistema de Estágios</div>
+      <div class="chip" style="background:rgba(29,185,122,.06);color:var(--fg2);">⚙️ Automações Power Automate</div>
+    </div>
+  </div>
+</section>
+
+<!-- S10: PRIORIDADE -->
+<section class="slide" id="s10">
+  <div class="blob" style="width:350px;height:350px;background:var(--accent4);top:-60px;left:-60px;opacity:0.1;"></div>
+  <div class="slide-inner">
+    <div class="label">Nível de urgência</div>
+    <div class="headline">207 demandas<br>de prioridade Média</div>
+    <div id="prio-bars" style="margin-top:24px;"></div>
+    <p class="sub" style="margin-top:16px;">5 demandas urgentes — a equipe<br>soube separar o fogo do calor.</p>
+  </div>
+</section>
+
+<!-- S11: O TIME -->
+<section class="slide" id="s11">
+  <div class="blob" style="width:400px;height:400px;background:var(--accent);top:-80px;right:-80px;opacity:0.1;"></div>
+  <div class="blob" style="width:300px;height:300px;background:var(--accent2);bottom:-60px;left:-60px;opacity:0.1;"></div>
+  <div class="slide-inner">
+    <div class="label">CGEG · PGE-SP · 2026</div>
+    <div class="headline">O Time</div>
+    <p class="sub" style="margin-bottom:24px;">10 pessoas. 375 demandas. 1 ano incrível.</p>
+    <div class="team-grid" id="team-grid"></div>
+  </div>
+</section>
+
+<!-- S12: FINAL -->
+<section class="slide" id="s12">
+  <div class="blob" style="width:600px;height:600px;background:var(--accent);top:50%;left:50%;transform:translate(-50%,-50%);opacity:0.08;"></div>
+  <div class="blob" style="width:300px;height:300px;background:var(--accent2);top:-60px;right:-60px;opacity:0.15;"></div>
+  <div class="slide-inner">
+    <div style="font-size:48px;margin-bottom:20px;">🏆</div>
+    <div class="label">2026 · CGEG · PGE-SP</div>
+    <div class="headline">Um time que<br>não para.</div>
+    <div style="margin:24px 0;" class="stat-grid">
+      <div class="stat-box"><div class="n" style="color:var(--accent);">375</div><div class="t">demandas</div></div>
+      <div class="stat-box"><div class="n" style="color:var(--accent2);">211</div><div class="t">entregas</div></div>
+      <div class="stat-box"><div class="n" style="color:var(--accent3);">12</div><div class="t">soluções digitais</div></div>
+      <div class="stat-box"><div class="n" style="color:var(--accent4);">4</div><div class="t">reuniões comitê</div></div>
+    </div>
+    <p class="sub">Que 2027 seja ainda maior. 🚀</p>
+    <div style="margin-top:24px;font-size:11px;color:var(--fg3);font-weight:600;letter-spacing:.12em;text-transform:uppercase;">CGEG · Coordenadoria de Gestão Estratégica e Governança</div>
+  </div>
+</section>
+
+<button class="arrow" id="arrow-prev" aria-label="Anterior">←</button>
+<button class="arrow" id="arrow-next" aria-label="Próximo">→</button>
+<nav class="nav" id="dots-nav" aria-label="Navegação"></nav>
+
+<script>
+const months = [
+  {m:'Fev',n:3},{m:'Abr',n:54},{m:'Jun',n:148},{m:'Jul',n:72},
+  {m:'Ago',n:24},{m:'Set',n:22},{m:'Nov',n:35}
+];
+const persons = [
+  {name:'Cássia',total:210,done:110,color:'#8e44ad'},
+  {name:'Tatiane',total:61,done:49,color:'#1abc9c'},
+  {name:'Giovanna',total:34,done:31,color:'#e67e22'},
+  {name:'Diego',total:27,done:2,color:'#9b59b6'},
+  {name:'Bernardo',total:11,done:4,color:'#3498db'},
+  {name:'João Victor',total:7,done:4,color:'#1db97a'},
+];
+const tipos = [
+  {t:'Projeto',n:133,color:'#3b5bff'},
+  {t:'Reunião',n:64,color:'#1db97a'},
+  {t:'Oficina',n:27,color:'#e67e22'},
+  {t:'Desenvolvimento',n:23,color:'#e91e63'},
+  {t:'Relatório',n:18,color:'#f39c12'},
+  {t:'Análise',n:15,color:'#8e44ad'},
+  {t:'Evento',n:7,color:'#1abc9c'},
+];
+const prios = [
+  {p:'Média',n:207,color:'#3b5bff'},
+  {p:'Alta',n:65,color:'#e67e22'},
+  {p:'Baixa',n:22,color:'#1db97a'},
+  {p:'Urgente',n:5,color:'#e91e63'},
+];
+
+// MONTH CHART
+const mc = document.getElementById('month-chart');
+const maxM = Math.max(...months.map(x=>x.n));
+months.forEach(({m,n})=>{
+  const col = document.createElement('div');
+  col.className='month-col';
+  const h = Math.round((n/maxM)*68);
+  const isMax = n===maxM;
+  col.innerHTML=`<div class="month-bar" style="height:${h}px;background:${isMax?'linear-gradient(180deg,#1db97a,#3b5bff)':'rgba(255,255,255,0.15)'}"></div><div class="month-name">${m}</div>`;
+  mc.appendChild(col);
+});
+
+// PERSON LIST
+const pl = document.getElementById('person-list');
+persons.forEach(({name,total,done,color},i)=>{
+  const initials = name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const pct = Math.round(done/total*100);
+  pl.innerHTML += `<div class="person-row">
+    <span class="person-num">${i+1}</span>
+    <div class="person-avatar" style="background:${color}22;color:${color};">${initials}</div>
+    <div>
+      <div class="person-name">${name}</div>
+      <div class="person-sub">${done} concluídas de ${total}</div>
+    </div>
+    <div class="person-badge" style="color:${color};background:${color}18;">${pct}%</div>
+  </div>`;
+});
+
+// TIPO BARS
+const tb = document.getElementById('tipo-bars');
+const maxT = tipos[0].n;
+tipos.forEach(({t,n,color})=>{
+  tb.innerHTML+=`<div class="bar-row">
+    <div class="bar-label">${t}</div>
+    <div class="bar-track"><div class="bar-fill" style="width:${Math.round(n/maxT*100)}%;background:${color};"></div></div>
+    <div class="bar-val">${n}</div>
+  </div>`;
+});
+
+// PRIO BARS
+const pb = document.getElementById('prio-bars');
+const maxP = prios[0].n;
+prios.forEach(({p,n,color})=>{
+  pb.innerHTML+=`<div class="bar-row">
+    <div class="bar-label">${p}</div>
+    <div class="bar-track"><div class="bar-fill" style="width:${Math.round(n/maxP*100)}%;background:${color};"></div></div>
+    <div class="bar-val">${n}</div>
+  </div>`;
+});
+
+// TEAM AVATARS
+const teamMembers = [
+  { nome: 'Maria', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110" width="80" height="92"><rect x="8" y="55" width="80" height="55" rx="18" fill="#f0e6ff"/><rect x="20" y="72" width="56" height="38" rx="12" fill="#b0b8c5"/><rect x="40" y="60" width="16" height="16" rx="7" fill="#f7cba8"/><ellipse cx="48" cy="48" rx="26" ry="28" fill="#f7cba8"/><rect x="22" y="38" width="11" height="42" rx="6" fill="#8B6343"/><rect x="63" y="38" width="11" height="42" rx="6" fill="#8B6343"/><ellipse cx="48" cy="30" rx="27" ry="17" fill="#8B6343"/><ellipse cx="23" cy="50" rx="5" ry="7" fill="#f7cba8"/><ellipse cx="73" cy="50" rx="5" ry="7" fill="#f7cba8"/><ellipse cx="40" cy="49" rx="5.5" ry="6" fill="white"/><ellipse cx="56" cy="49" rx="5.5" ry="6" fill="white"/><circle cx="40.5" cy="50" r="3.2" fill="#3d2b1f"/><circle cx="56.5" cy="50" r="3.2" fill="#3d2b1f"/><circle cx="41.5" cy="48.5" r="1.1" fill="white"/><circle cx="57.5" cy="48.5" r="1.1" fill="white"/><rect x="33" y="43" width="15" height="12" rx="4" fill="none" stroke="#555" stroke-width="1.8"/><rect x="49" y="43" width="15" height="12" rx="4" fill="none" stroke="#555" stroke-width="1.8"/><line x1="48" y1="49" x2="49" y2="49" stroke="#555" stroke-width="1.5"/><line x1="22" y1="48" x2="33" y2="48" stroke="#555" stroke-width="1.5"/><line x1="64" y1="48" x2="73" y2="48" stroke="#555" stroke-width="1.5"/><path d="M34 42 Q40 39 46 42" stroke="#8B6343" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M50 42 Q56 39 62 42" stroke="#8B6343" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="48" cy="56" rx="2.8" ry="2" fill="#e8a882"/><path d="M41 62 Q48 68 55 62" stroke="#c0735a" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="58" rx="6" ry="3.5" fill="#f4a0a0" opacity="0.3"/><ellipse cx="62" cy="58" rx="6" ry="3.5" fill="#f4a0a0" opacity="0.3"/></svg>` },
+  { nome: 'Thaís', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110" width="80" height="92"><rect x="8" y="55" width="80" height="55" rx="18" fill="#ffe8f5"/><rect x="20" y="72" width="56" height="38" rx="12" fill="#e8b4d0"/><circle cx="33" cy="82" r="4" fill="#f8d7ea" opacity="0.7"/><circle cx="48" cy="88" r="3.5" fill="#f8d7ea" opacity="0.7"/><circle cx="62" cy="80" r="4" fill="#f8d7ea" opacity="0.7"/><rect x="40" y="60" width="16" height="16" rx="7" fill="#f7cba8"/><ellipse cx="48" cy="48" rx="26" ry="28" fill="#f7cba8"/><ellipse cx="48" cy="28" rx="30" ry="18" fill="#1a0a05"/><ellipse cx="24" cy="42" rx="12" ry="20" fill="#1a0a05"/><ellipse cx="72" cy="42" rx="12" ry="20" fill="#1a0a05"/><ellipse cx="48" cy="34" rx="28" ry="14" fill="#1a0a05"/><circle cx="30" cy="30" r="6" fill="#2a1208"/><circle cx="48" cy="22" r="7" fill="#2a1208"/><circle cx="66" cy="30" r="6" fill="#2a1208"/><circle cx="22" cy="45" r="5" fill="#2a1208"/><circle cx="74" cy="45" r="5" fill="#2a1208"/><ellipse cx="23" cy="50" rx="5" ry="7" fill="#f7cba8"/><ellipse cx="73" cy="50" rx="5" ry="7" fill="#f7cba8"/><ellipse cx="40" cy="49" rx="5.5" ry="6" fill="white"/><ellipse cx="56" cy="49" rx="5.5" ry="6" fill="white"/><circle cx="40.5" cy="50" r="3.2" fill="#1a0a05"/><circle cx="56.5" cy="50" r="3.2" fill="#1a0a05"/><circle cx="41.5" cy="48.5" r="1.1" fill="white"/><circle cx="57.5" cy="48.5" r="1.1" fill="white"/><path d="M34 42 Q40 39 46 42" stroke="#1a0a05" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M50 42 Q56 39 62 42" stroke="#1a0a05" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="48" cy="56" rx="2.8" ry="2" fill="#e8a882"/><path d="M41 62 Q48 68 55 62" stroke="#c0394b" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="58" rx="6" ry="3.5" fill="#f4a0a0" opacity="0.3"/><ellipse cx="62" cy="58" rx="6" ry="3.5" fill="#f4a0a0" opacity="0.3"/></svg>` },
+  { nome: 'Cássia', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110" width="80" height="92"><rect x="8" y="55" width="80" height="55" rx="18" fill="#e8f5e9"/><rect x="20" y="72" width="56" height="38" rx="12" fill="#e8e8e8"/><rect x="20" y="78" width="56" height="4" fill="#c0c0c0"/><rect x="20" y="88" width="56" height="4" fill="#c0c0c0"/><rect x="20" y="98" width="56" height="4" fill="#c0c0c0"/><rect x="40" y="60" width="16" height="16" rx="7" fill="#f7cba8"/><ellipse cx="48" cy="48" rx="26" ry="28" fill="#f7cba8"/><rect x="22" y="36" width="11" height="46" rx="5" fill="#1a0a05"/><rect x="63" y="36" width="11" height="46" rx="5" fill="#1a0a05"/><ellipse cx="48" cy="28" rx="27" ry="16" fill="#1a0a05"/><ellipse cx="23" cy="50" rx="5" ry="7" fill="#f7cba8"/><ellipse cx="73" cy="50" rx="5" ry="7" fill="#f7cba8"/><ellipse cx="40" cy="49" rx="5.5" ry="6" fill="white"/><ellipse cx="56" cy="49" rx="5.5" ry="6" fill="white"/><circle cx="40.5" cy="50" r="3.2" fill="#1a0a05"/><circle cx="56.5" cy="50" r="3.2" fill="#1a0a05"/><circle cx="41.5" cy="48.5" r="1.1" fill="white"/><circle cx="57.5" cy="48.5" r="1.1" fill="white"/><path d="M34 42 Q40 39 46 42" stroke="#1a0a05" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M50 42 Q56 39 62 42" stroke="#1a0a05" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="48" cy="56" rx="2.8" ry="2" fill="#e8a882"/><path d="M41 62 Q48 68 55 62" stroke="#c0394b" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="58" rx="6" ry="3.5" fill="#f4a0a0" opacity="0.3"/><ellipse cx="62" cy="58" rx="6" ry="3.5" fill="#f4a0a0" opacity="0.3"/></svg>` },
+  { nome: 'Tatiane', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110" width="80" height="92"><rect x="8" y="55" width="80" height="55" rx="18" fill="#fff8e8"/><rect x="20" y="72" width="56" height="38" rx="12" fill="#1a1a1a"/><rect x="40" y="60" width="16" height="16" rx="7" fill="#c68642"/><ellipse cx="48" cy="48" rx="26" ry="28" fill="#c68642"/><ellipse cx="48" cy="28" rx="28" ry="17" fill="#1a0a05"/><ellipse cx="26" cy="40" rx="10" ry="16" fill="#1a0a05"/><ellipse cx="70" cy="40" rx="10" ry="16" fill="#1a0a05"/><circle cx="32" cy="28" r="6" fill="#2a1208"/><circle cx="48" cy="22" r="7" fill="#2a1208"/><circle cx="64" cy="28" r="6" fill="#2a1208"/><ellipse cx="23" cy="50" rx="5" ry="7" fill="#c68642"/><ellipse cx="73" cy="50" rx="5" ry="7" fill="#c68642"/><circle cx="23" cy="56" r="3" fill="#f1c40f"/><circle cx="73" cy="56" r="3" fill="#f1c40f"/><rect x="33" y="43" width="14" height="11" rx="4" fill="none" stroke="#333" stroke-width="1.8"/><rect x="49" y="43" width="14" height="11" rx="4" fill="none" stroke="#333" stroke-width="1.8"/><line x1="47" y1="48" x2="49" y2="48" stroke="#333" stroke-width="1.5"/><line x1="23" y1="47" x2="33" y2="47" stroke="#333" stroke-width="1.5"/><line x1="63" y1="47" x2="72" y2="47" stroke="#333" stroke-width="1.5"/><ellipse cx="40" cy="48" rx="4.5" ry="4.5" fill="white"/><ellipse cx="56" cy="48" rx="4.5" ry="4.5" fill="white"/><circle cx="40.5" cy="49" r="2.8" fill="#1a0a05"/><circle cx="56.5" cy="49" r="2.8" fill="#1a0a05"/><circle cx="41.5" cy="47.5" r="1" fill="white"/><circle cx="57.5" cy="47.5" r="1" fill="white"/><path d="M34 42 Q40 39 46 42" stroke="#1a0a05" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M50 42 Q56 39 62 42" stroke="#1a0a05" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="48" cy="56" rx="3" ry="2.2" fill="#a8692e"/><path d="M40 62 Q48 70 56 62" stroke="#8b4513" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="33" cy="57" rx="6" ry="3.5" fill="#e08040" opacity="0.25"/><ellipse cx="63" cy="57" rx="6" ry="3.5" fill="#e08040" opacity="0.25"/></svg>` },
+  { nome: 'Giovanna', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110" width="80" height="92"><rect x="8" y="55" width="80" height="55" rx="18" fill="#fff3e8"/><rect x="20" y="72" width="56" height="38" rx="12" fill="#e67e22"/><rect x="40" y="60" width="16" height="16" rx="7" fill="#f7cba8"/><ellipse cx="48" cy="48" rx="26" ry="28" fill="#f7cba8"/><rect x="20" y="36" width="11" height="50" rx="5" fill="#D4A017"/><rect x="65" y="36" width="11" height="50" rx="5" fill="#D4A017"/><ellipse cx="48" cy="27" rx="28" ry="16" fill="#D4A017"/><ellipse cx="44" cy="26" rx="12" ry="8" fill="#E8C040" opacity="0.6"/><ellipse cx="23" cy="50" rx="5" ry="7" fill="#f7cba8"/><ellipse cx="73" cy="50" rx="5" ry="7" fill="#f7cba8"/><ellipse cx="40" cy="49" rx="5.5" ry="6" fill="white"/><ellipse cx="56" cy="49" rx="5.5" ry="6" fill="white"/><circle cx="40.5" cy="50" r="3.2" fill="#3d2b1f"/><circle cx="56.5" cy="50" r="3.2" fill="#3d2b1f"/><circle cx="41.5" cy="48.5" r="1.1" fill="white"/><circle cx="57.5" cy="48.5" r="1.1" fill="white"/><path d="M34 41 Q40 38 46 41" stroke="#C8900A" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M50 41 Q56 38 62 41" stroke="#C8900A" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="48" cy="56" rx="2.8" ry="2" fill="#e8a882"/><path d="M39 62 Q48 70 57 62" stroke="#c0394b" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="33" cy="57" rx="6.5" ry="3.5" fill="#f4a0a0" opacity="0.35"/><ellipse cx="63" cy="57" rx="6.5" ry="3.5" fill="#f4a0a0" opacity="0.35"/></svg>` },
+  { nome: 'João', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110" width="80" height="92"><rect x="8" y="55" width="80" height="55" rx="18" fill="#e8f0ff"/><rect x="20" y="72" width="56" height="38" rx="12" fill="#1a2440"/><path d="M40 72 L48 80 L56 72" stroke="white" stroke-width="2" fill="none"/><rect x="40" y="60" width="16" height="16" rx="7" fill="#c68642"/><ellipse cx="48" cy="48" rx="26" ry="28" fill="#c68642"/><ellipse cx="48" cy="30" rx="26" ry="14" fill="#1a0a05"/><rect x="22" y="30" width="52" height="10" fill="#1a0a05"/><ellipse cx="23" cy="50" rx="5" ry="7" fill="#c68642"/><ellipse cx="73" cy="50" rx="5" ry="7" fill="#c68642"/><ellipse cx="48" cy="65" rx="20" ry="8" fill="#2a1208" opacity="0.4"/><ellipse cx="40" cy="48" rx="5.5" ry="6" fill="white"/><ellipse cx="56" cy="48" rx="5.5" ry="6" fill="white"/><circle cx="40.5" cy="49" r="3.2" fill="#1a0a05"/><circle cx="56.5" cy="49" r="3.2" fill="#1a0a05"/><circle cx="41.5" cy="47.5" r="1.1" fill="white"/><circle cx="57.5" cy="47.5" r="1.1" fill="white"/><path d="M33 41 Q40 38 47 41" stroke="#1a0a05" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M49 41 Q56 38 63 41" stroke="#1a0a05" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="48" cy="55" rx="3" ry="2.2" fill="#a8692e"/><path d="M40 62 Q48 70 56 62" stroke="#8b4513" stroke-width="2" fill="none" stroke-linecap="round"/></svg>` },
+  { nome: 'Diego', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110" width="80" height="92"><rect x="8" y="55" width="80" height="55" rx="18" fill="#eef0ff"/><rect x="20" y="72" width="56" height="38" rx="12" fill="#2c3e50"/><line x1="48" y1="72" x2="48" y2="110" stroke="#3d5166" stroke-width="2"/><rect x="40" y="60" width="16" height="16" rx="7" fill="#f7cba8"/><ellipse cx="48" cy="48" rx="26" ry="28" fill="#f7cba8"/><ellipse cx="48" cy="29" rx="26" ry="14" fill="#1a0a05"/><rect x="22" y="29" width="52" height="10" fill="#1a0a05"/><ellipse cx="48" cy="65" rx="22" ry="9" fill="#2a1208" opacity="0.5"/><path d="M40 58 Q44 60 48 58 Q52 60 56 58" stroke="#2a1208" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="23" cy="50" rx="5" ry="7" fill="#f7cba8"/><ellipse cx="73" cy="50" rx="5" ry="7" fill="#f7cba8"/><ellipse cx="40" cy="48" rx="5.5" ry="6" fill="white"/><ellipse cx="56" cy="48" rx="5.5" ry="6" fill="white"/><circle cx="40.5" cy="49" r="3.2" fill="#1a0a05"/><circle cx="56.5" cy="49" r="3.2" fill="#1a0a05"/><circle cx="41.5" cy="47.5" r="1.1" fill="white"/><circle cx="57.5" cy="47.5" r="1.1" fill="white"/><path d="M33 41 Q40 38 47 41" stroke="#1a0a05" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M49 41 Q56 38 63 41" stroke="#1a0a05" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="48" cy="55" rx="2.8" ry="2" fill="#e8a882"/><path d="M41 63 Q48 69 55 63" stroke="#c0735a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>` },
+  { nome: 'Bernardo', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110" width="80" height="92"><rect x="8" y="55" width="80" height="55" rx="18" fill="#f0f8ff"/><rect x="20" y="72" width="56" height="38" rx="12" fill="#f0f0f0"/><path d="M40 72 L48 82 L56 72" stroke="#ddd" stroke-width="2" fill="none"/><rect x="40" y="60" width="16" height="16" rx="7" fill="#f7cba8"/><ellipse cx="48" cy="48" rx="26" ry="28" fill="#f7cba8"/><ellipse cx="48" cy="29" rx="26" ry="14" fill="#1a0a05"/><rect x="22" y="29" width="52" height="10" fill="#1a0a05"/><ellipse cx="48" cy="65" rx="20" ry="7" fill="#2a1208" opacity="0.3"/><ellipse cx="23" cy="50" rx="5" ry="7" fill="#f7cba8"/><ellipse cx="73" cy="50" rx="5" ry="7" fill="#f7cba8"/><ellipse cx="40" cy="48" rx="5.5" ry="6" fill="white"/><ellipse cx="56" cy="48" rx="5.5" ry="6" fill="white"/><circle cx="40.5" cy="49" r="3.2" fill="#1a0a05"/><circle cx="56.5" cy="49" r="3.2" fill="#1a0a05"/><circle cx="41.5" cy="47.5" r="1.1" fill="white"/><circle cx="57.5" cy="47.5" r="1.1" fill="white"/><path d="M33 41 Q40 38 47 41" stroke="#1a0a05" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M49 41 Q56 38 63 41" stroke="#1a0a05" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="48" cy="55" rx="2.8" ry="2" fill="#e8a882"/><path d="M39 62 Q48 72 57 62" stroke="#c0394b" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="33" cy="57" rx="6" ry="3.5" fill="#f4a0a0" opacity="0.25"/><ellipse cx="63" cy="57" rx="6" ry="3.5" fill="#f4a0a0" opacity="0.25"/></svg>` },
+  { nome: 'Matheus', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110" width="80" height="92"><rect x="8" y="55" width="80" height="55" rx="18" fill="#e8f5ff"/><rect x="20" y="72" width="56" height="38" rx="12" fill="#2980b9"/><rect x="40" y="60" width="16" height="16" rx="7" fill="#f7cba8"/><ellipse cx="48" cy="48" rx="26" ry="28" fill="#f7cba8"/><circle cx="36" cy="30" r="8" fill="#6b4c3b"/><circle cx="48" cy="25" r="9" fill="#6b4c3b"/><circle cx="60" cy="30" r="8" fill="#6b4c3b"/><circle cx="30" cy="38" r="6" fill="#6b4c3b"/><circle cx="66" cy="38" r="6" fill="#6b4c3b"/><circle cx="48" cy="29" r="7" fill="#7a5840"/><ellipse cx="23" cy="50" rx="5" ry="7" fill="#f7cba8"/><ellipse cx="73" cy="50" rx="5" ry="7" fill="#f7cba8"/><ellipse cx="40" cy="49" rx="5.5" ry="6" fill="white"/><ellipse cx="56" cy="49" rx="5.5" ry="6" fill="white"/><circle cx="40.5" cy="50" r="3.2" fill="#3d2b1f"/><circle cx="56.5" cy="50" r="3.2" fill="#3d2b1f"/><circle cx="41.5" cy="48.5" r="1.1" fill="white"/><circle cx="57.5" cy="48.5" r="1.1" fill="white"/><path d="M34 42 Q40 39 46 42" stroke="#6b4c3b" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M50 42 Q56 39 62 42" stroke="#6b4c3b" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="48" cy="65" rx="18" ry="6" fill="#8a6050" opacity="0.3"/><ellipse cx="48" cy="56" rx="2.8" ry="2" fill="#e8a882"/><path d="M41 63 Q48 70 55 63" stroke="#c0394b" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="58" rx="6" ry="3.5" fill="#f4a0a0" opacity="0.25"/><ellipse cx="62" cy="58" rx="6" ry="3.5" fill="#f4a0a0" opacity="0.25"/></svg>` },
+  { nome: 'Lizandra', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110" width="80" height="92"><rect x="8" y="55" width="80" height="55" rx="18" fill="#f5e8ff"/><rect x="20" y="72" width="56" height="38" rx="12" fill="#9b59b6"/><rect x="40" y="60" width="16" height="16" rx="7" fill="#f7cba8"/><ellipse cx="48" cy="48" rx="26" ry="28" fill="#f7cba8"/><rect x="22" y="36" width="11" height="46" rx="5" fill="#2c1810"/><rect x="63" y="36" width="11" height="46" rx="5" fill="#2c1810"/><ellipse cx="48" cy="28" rx="27" ry="16" fill="#2c1810"/><ellipse cx="23" cy="50" rx="5" ry="7" fill="#f7cba8"/><ellipse cx="73" cy="50" rx="5" ry="7" fill="#f7cba8"/><circle cx="23" cy="56" r="2.5" fill="#9b59b6"/><circle cx="73" cy="56" r="2.5" fill="#9b59b6"/><ellipse cx="40" cy="49" rx="5.5" ry="6" fill="white"/><ellipse cx="56" cy="49" rx="5.5" ry="6" fill="white"/><circle cx="40.5" cy="50" r="3.2" fill="#2c1810"/><circle cx="56.5" cy="50" r="3.2" fill="#2c1810"/><circle cx="41.5" cy="48.5" r="1.1" fill="white"/><circle cx="57.5" cy="48.5" r="1.1" fill="white"/><path d="M34 42 Q40 39 46 42" stroke="#2c1810" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M50 42 Q56 39 62 42" stroke="#2c1810" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="48" cy="56" rx="2.8" ry="2" fill="#e8a882"/><path d="M41 62 Q48 69 55 62" stroke="#c0394b" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="58" rx="6" ry="3.5" fill="#f4a0a0" opacity="0.3"/><ellipse cx="62" cy="58" rx="6" ry="3.5" fill="#f4a0a0" opacity="0.3"/></svg>` },
+];
+
+const tg = document.getElementById('team-grid');
+teamMembers.forEach(({nome, svg}) => {
+  const card = document.createElement('div');
+  card.className = 'member-card';
+  card.innerHTML = `<div class="avatar-wrap">${svg}</div><div class="member-name">${nome}</div>`;
+  tg.appendChild(card);
+});
+
+// SLIDES NAV
+const slides = Array.from(document.querySelectorAll('.slide'));
+const nav = document.getElementById('dots-nav');
+const progress = document.getElementById('progress');
+let cur = 0;
+
+slides.forEach((_,i)=>{
+  const b = document.createElement('button');
+  b.className='dot'+(i===0?' active':'');
+  b.setAttribute('aria-label',`Slide ${i+1}`);
+  b.onclick=()=>goTo(i);
+  nav.appendChild(b);
+});
+
+function goTo(i){
+  if(i<0||i>=slides.length) return;
+  cur=i;
+  slides.forEach((s,j)=>{
+    s.style.display = j===i ? 'flex' : 'none';
+    if(j===i){
+      const inner = s.querySelector('.slide-inner');
+      if(inner){
+        inner.querySelectorAll('*').forEach(el=>{
+          el.style.animation='none';
+          el.offsetHeight;
+          el.style.animation='';
+        });
+      }
+    }
+  });
+  document.querySelectorAll('.dot').forEach((d,j)=>d.classList.toggle('active',j===i));
+  progress.style.width = ((i/(slides.length-1))*100)+'%';
+}
+
+document.getElementById('arrow-prev').onclick=()=>goTo(cur-1);
+document.getElementById('arrow-next').onclick=()=>goTo(cur+1);
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') goTo(cur+1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') goTo(cur-1);
+});
+let tx=0;
+document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx;
+  if(Math.abs(dx)>50) dx<0?goTo(cur+1):goTo(cur-1);
+},{passive:true});
+goTo(0);
+</script>
+
+</body></html>
